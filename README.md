@@ -2,7 +2,7 @@
 
 Group project that classifies boxes as small (P), medium (M) or large (G) on a conveyor belt and moves them with two robotic arms. An ESP32 runs all the decision logic and a web control panel, and an Arduino Mega with a RAMPS 1.4 shield drives the stepper motors.
 
-![Web control panel served by the ESP32, rendered from the firmware's HTML with the system idle](images/web-panel.png)
+![The sorting system: two arms and the conveyor with the infrared sensor column](images/photo-system.jpg)
 
 ## Overview
 
@@ -73,9 +73,17 @@ A separate conveyor test mode runs the belt, classifies one box using only the s
 | 3 KY-032 infrared sensors and a limit switch | Box height and end of belt |
 | Boolean alarm sensor on the Mega | Simulated fire detection |
 
+| Arms and sensor column | The two arms |
+|---|---|
+| ![Arms with the fork and the KY-032 sensor column](images/photo-arms-sensors.jpg) | ![Both arms with the rotating base and the lead screw lift](images/photo-arms.jpg) |
+
+![Electrical cabinet with the Arduino Mega and RAMPS 1.4, power supplies and motor drivers](images/photo-cabinet.jpg)
+
 ## Web control panel
 
 The ESP32 serves a single page that polls `/status` every second over HTTP. It turns the system on and off, starts single or continuous cycles, stops and resets the process, triggers and resets the emergency, runs the conveyor test and shows the counters, the RGB LED state, Wi-Fi status, the alarms and an animated side view of the plant. The page is stored in the firmware itself.
+
+![Web control panel served by the ESP32, rendered from the firmware's HTML with the system idle](images/web-panel.png)
 
 ## Current limitations
 
@@ -88,7 +96,7 @@ The ESP32 serves a single page that polls `/status` every second over HTTP. It t
 
 ```
 firmware/esp32/box_sorting_esp32/box_sorting_esp32.ino   ESP32 firmware, including the web page
-images/                                                   screenshots
+images/                                                   photos and the web panel
 ```
 
 Comments in the firmware are in Portuguese.
