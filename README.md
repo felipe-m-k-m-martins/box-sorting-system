@@ -92,11 +92,25 @@ The ESP32 serves a single page that polls `/status` every second over HTTP. It t
 - **Classification accuracy:** not formally measured with a series of repeated tests.
 - **Mega firmware:** the final version of the Arduino Mega firmware is not in this repository. The command protocol it implements is described above.
 
+## Python model of the classification logic
+
+`tools/sorting_model.py` reproduces in Python the decision logic of the ESP32 firmware: decoding of the sensor byte from the Mega, the 3 reading debounce of the limit switch, the 3 reading latch of each infrared barrier, the P / M / G / ERRO classification and the LM35 alarm hysteresis (on at 45 °C, off at 40 °C). Each step of the model is one loop of `TaskControle`. It is useful to check how a given sequence of sensor readings would be classified, for example a sequence copied from the `[SENSORES]` serial output.
+
+```
+python tools/sorting_model.py 0x00,0x01,0x01,0x01,0x03,0x03,0x03,0x08,0x08,0x08
+category: M
+```
+
+`tools/test_sorting_model.py` has pytest tests for the model (`python -m pytest tools`), and a GitHub Actions workflow runs them on every push.
+
+The model and its tests were added in December 2026, after the original project. They are a PC simulation only: they were not run against the hardware and they do not change the firmware.
+
 ## Repository structure
 
 ```
 firmware/esp32/box_sorting_esp32/box_sorting_esp32.ino   ESP32 firmware, including the web page
 images/                                                   photos and the web panel
+tools/                                                    Python model of the classification logic and its tests
 ```
 
 Comments in the firmware are in Portuguese.
