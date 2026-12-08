@@ -105,12 +105,25 @@ category: M
 
 The model and its tests were added in December 2026, after the original project. They are a PC simulation only: they were not run against the hardware and they do not change the firmware.
 
+## Serial log reader
+
+While it runs, the ESP32 prints one `[SENSORES]` line every 300 ms on the serial port with the raw state of S1, S2, S3, the limit switch and the alarm sensor, and a warning when the Mega stops answering. `tools/serial_log.py` reads a saved serial monitor capture (the Arduino IDE timestamps are optional), converts each line into the sensor byte used by the model, lists when each sensor changed and splits the capture into conveyor runs at each rising edge of the limit switch, with the barriers seen and the resulting category for each run.
+
+```
+python tools/serial_log.py capture.txt           summary, sensor changes and runs
+python tools/serial_log.py capture.txt --bytes   sensor bytes for sorting_model.py
+```
+
+The serial lines are sampled every 300 ms while the control task reads the Mega about every 50 ms, so the category per run is an estimate of what the firmware latched, not an exact replay. The reader has pytest tests in `tools/test_serial_log.py` that run in the same workflow.
+
+The serial log reader was added in December 2026, after the original project. It was tested only with captures built from the firmware's print format, not with a log recorded on the hardware, and it does not change the firmware.
+
 ## Repository structure
 
 ```
 firmware/esp32/box_sorting_esp32/box_sorting_esp32.ino   ESP32 firmware, including the web page
 images/                                                   photos and the web panel
-tools/                                                    Python model of the classification logic and its tests
+tools/                                                    Python model of the classification logic, serial log reader and tests
 ```
 
 Comments in the firmware are in Portuguese.
