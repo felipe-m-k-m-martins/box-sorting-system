@@ -118,12 +118,47 @@ The serial lines are sampled every 300 ms while the control task reads the Mega 
 
 The serial log reader was added in December 2026, after the original project. It was tested only with captures built from the firmware's print format, not with a log recorded on the hardware, and it does not change the firmware.
 
+## ESP32 pin map and firmware constants
+
+`tools/firmware_constants.py` reads the numeric constants of the ESP32 firmware and prints the pin map and the layout of the sensor byte sent by the Mega. The tables below are its output.
+
+| GPIO | Use |
+|---|---|
+| GPIO5 | RGB LED, blue (digital) |
+| GPIO18 | RGB LED, green (LEDC PWM, mixes the yellow) |
+| GPIO19 | RGB LED, red (digital) |
+| GPIO21 | I2C SDA, Mega at 0x08 and OLED at 0x3C |
+| GPIO22 | I2C SCL |
+| GPIO23 | Buzzer |
+| GPIO25 | S6 button, reset |
+| GPIO26 | RGB LED power enable, set HIGH at start |
+| GPIO32 | S4 button, emergency (interrupt on falling edge) |
+| GPIO36 | LM35 analog input |
+
+| Bit | Mask | Sensor byte from the Mega |
+|---|---|---|
+| 0 | 0x01 | S1 infrared barrier, labeled small (Pequena) in the firmware |
+| 1 | 0x02 | S2 infrared barrier, labeled medium (Media) |
+| 2 | 0x04 | S3 infrared barrier, labeled large (Grande) |
+| 3 | 0x08 | Limit switch at the end of the belt |
+| 4 | 0x10 | Heartbeat, toggles on every loop of the Mega |
+| 5 | 0x20 | Alarm sensor |
+
+```
+python tools/firmware_constants.py         pin map and sensor byte
+python tools/firmware_constants.py --all   every numeric constant
+```
+
+`tools/test_firmware_constants.py` runs in the same workflow and checks that the Python model and the serial log reader use the same bit masks, debounce counts, temperature limits and print period as the firmware, and that the GPIO table above lists the same pins as the firmware. If the firmware constants change, these tests fail until the model is updated.
+
+The pin map script and its tests were added in December 2026, after the original project. They only read the firmware source on a PC: the pin map was taken from the code, not checked again on the hardware, and the firmware is unchanged.
+
 ## Repository structure
 
 ```
 firmware/esp32/box_sorting_esp32/box_sorting_esp32.ino   ESP32 firmware, including the web page
 images/                                                   photos and the web panel
-tools/                                                    Python model of the classification logic, serial log reader and tests
+tools/                                                    Python model of the classification logic, serial log reader, firmware constant reader and tests
 ```
 
 Comments in the firmware are in Portuguese.
